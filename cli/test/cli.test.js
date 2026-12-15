@@ -112,6 +112,40 @@ test('scan --fail-above gates on the worst file', () => {
   assert.strictEqual(code, 1);
 });
 
+for (const command of ['score', 'scan']) {
+  test(command + ' requires a usable baseline before checking regressions', () => {
+    const { dir, p } = tmpFile('doc.md', HUMAN_TEXT);
+    const baseline = path.join(dir, 'missing.json');
+    const check = (...args) => spawnSync(process.execPath,
+      [BIN, command, p, '--fail-on-regression', '--json', ...args], { encoding: 'utf8' });
+    const missing = check('--baseline', baseline);
+    assert.strictEqual(missing.status, 2);
+    assert.strictEqual(missing.stdout, '');
+    assert.ok(missing.stderr.includes(baseline));
+    assert.match(missing.stderr, /--write-baseline/);
+    assert.ok(!fs.existsSync(baseline));
+    for (const args of [[], ['--baseline'], ['--baseline', '--ignore-code']]) {
+      const result = check(...args);
+      assert.strictEqual(result.status, 2);
+      assert.match(result.stderr, /--baseline <file>/);
+    }
+    for (const invalid of ['{', 'null', '[]', '{"doc.md": "high"}']) {
+      fs.writeFileSync(baseline, invalid);
+      const result = check('--baseline', baseline);
+      assert.strictEqual(result.status, 2);
+      assert.ok(result.stderr.includes(baseline));
+      assert.match(result.stderr, /--write-baseline/);
+    }
+    fs.writeFileSync(baseline, JSON.stringify({ [p]: 100 }));
+    const good = check('--baseline', baseline);
+    assert.strictEqual(good.status, 0);
+    assert.ok(JSON.parse(good.stdout));
+    const conflict = check('--baseline', baseline, '--write-baseline');
+    assert.strictEqual(conflict.status, 2);
+    assert.strictEqual(JSON.parse(fs.readFileSync(baseline, 'utf8'))[p], 100);
+  });
+}
+
 test('write-baseline then fail-on-regression detects a worse rewrite', () => {
   const { dir, p } = tmpFile('doc.md', HUMAN_TEXT);
   const baseline = path.join(dir, 'baseline.json');

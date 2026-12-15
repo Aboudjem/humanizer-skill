@@ -50,7 +50,11 @@ function parseArgs(argv) {
       if (!Number.isFinite(v)) throw new UsageError('--fail-above requires a number');
       opts.failAbove = v;
     }
-    else if (a === '--baseline') opts.baseline = argv[++i];
+    else if (a === '--baseline') {
+      const file = argv[++i];
+      if (!file || file.startsWith('--')) throw new UsageError('Expected --baseline <file>');
+      opts.baseline = file;
+    }
     else if (a === '--before') opts.before = argv[++i];
     else if (a === '--after') opts.after = argv[++i];
     else if (a === '--ext') opts.ext = argv[++i];
@@ -72,13 +76,20 @@ function readInput(target) {
   return fs.readFileSync(target, 'utf8');
 }
 
-function loadBaseline(p) {
-  if (!p || !fs.existsSync(p)) return {};
+function loadBaseline(file, allowNew = false) {
+  const hint = 'Check the path or run with --baseline <file> --write-baseline to save current scores.';
+  let base;
   try {
-    return JSON.parse(fs.readFileSync(p, 'utf8'));
-  } catch {
-    throw new UsageError('Cannot parse baseline JSON: ' + p);
+    base = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    if (allowNew && err.code === 'ENOENT') return {};
+    throw new UsageError(`Cannot read baseline JSON from ${file}. ${hint}`);
   }
+  if (!base || typeof base !== 'object' || Array.isArray(base) ||
+      !Object.values(base).every((n) => Number.isFinite(n) && n >= 0 && n <= 100)) {
+    throw new UsageError(`Invalid baseline ${file}. Expected JSON mapping paths to scores from 0 to 100. ${hint}`);
+  }
+  return base;
 }
 
 function run(argv) {
@@ -90,13 +101,23 @@ function run(argv) {
   const cmd = opts._[0];
   const scoreOpts = { ignoreCode: opts.ignoreCode, ignoreQuotes: opts.ignoreQuotes };
 
+  if (cmd === 'score' || cmd === 'scan') {
+    if (opts.writeBaseline && opts.failOnRegression) {
+      throw new UsageError('Use --write-baseline and --fail-on-regression in separate runs.');
+    }
+    if ((opts.writeBaseline || opts.failOnRegression) && !opts.baseline) {
+      throw new UsageError('Specify --baseline <file> to save or check scores.');
+    }
+    if (opts.failOnRegression) opts.savedScores = loadBaseline(opts.baseline);
+  }
+
   if (cmd === 'score') {
     const target = opts._[1];
     if (!target) throw new UsageError('score needs a file (or - for stdin)');
     const text = readInput(target);
     const result = scoreText(text, scoreOpts);
     if (opts.writeBaseline && opts.baseline) {
-      const base = loadBaseline(opts.baseline);
+      const base = loadBaseline(opts.baseline, true);
       base[target] = result.score;
       fs.writeFileSync(opts.baseline, JSON.stringify(base, null, 2) + '\n');
     }
@@ -155,8 +176,8 @@ function gate(score, target, opts) {
     process.stderr.write(`FAIL: score ${score} > --fail-above ${opts.failAbove}\n`);
     code = 1;
   }
-  if (opts.failOnRegression && opts.baseline) {
-    const base = loadBaseline(opts.baseline);
+  if (opts.savedScores) {
+    const base = opts.savedScores;
     if (base[target] != null && score > base[target]) {
       process.stderr.write(`FAIL: regression on ${target}: ${base[target]} -> ${score}\n`);
       code = 1;
@@ -175,8 +196,8 @@ function gateScan(scan, opts) {
       code = 1;
     }
   }
-  if (opts.failOnRegression && opts.baseline) {
-    const base = loadBaseline(opts.baseline);
+  if (opts.savedScores) {
+    const base = opts.savedScores;
     const regressed = scan.files.filter((f) => base[f.file] != null && f.score > base[f.file]);
     if (regressed.length) {
       for (const f of regressed) {
