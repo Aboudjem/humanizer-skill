@@ -1,6 +1,6 @@
 {
   "name": "humanizer",
-  "version": "0.8.4",
+  "version": "0.8.5",
   "description": "See which words make a draft sound like AI, then rewrite it in one of five voices. Optional 0 to 100 score. No network calls of its own.",
   "author": {
     "name": "Adam Boudjemaa",

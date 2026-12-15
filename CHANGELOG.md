@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.5] - 2026-12-16
+
+### Fixed
+
+- When a regression check has no usable baseline, `score` and `scan` now exit 2 before printing scores.
+  The error explains how to supply the file or save a baseline. Writing and checking require separate runs.
+
 ## [0.8.4] - 2026-11-17
 
 A shorter first screen, one install command per agent, and new images. No behaviour change.
