@@ -281,7 +281,7 @@ Cada cifra de esta página sale de un comando que puedes ejecutar en un clon.
 
 | Afirmación                                   | Comando                                                                            | Lo que imprime                     |
 | :------------------------------------------- | :--------------------------------------------------------------------------------- | :--------------------------------- |
-| Pasan 90 tests                               | `npm test`                                                                         | `# pass 90` y `# fail 0`           |
+| Pasan 92 tests                               | `npm test`                                                                         | `# pass 92` y `# fail 0`           |
 | 55 patrones                                  | `grep -cE '^\*\*P[0-9]+: ' skills/humanizer/SKILL.md`                              | `55`                               |
 | El repo pasa su propio control               | `npm run selfcheck`                                                                | `Result: PASS` tres veces          |
 | El ejemplo pasa de 57 a 6 y conserva 7 datos | el comando `compare` de [Uso](#uso)                                                | `Score: 57 -> 6` y `All 7 fact(s)` |

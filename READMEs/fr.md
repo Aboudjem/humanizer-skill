@@ -281,7 +281,7 @@ Chaque chiffre de cette page vient d'une commande que vous pouvez lancer dans un
 
 | Affirmation                                | Commande                                                                           | Ce qu'elle affiche                  |
 | :----------------------------------------- | :--------------------------------------------------------------------------------- | :---------------------------------- |
-| 90 tests passent                           | `npm test`                                                                         | `# pass 90` et `# fail 0`           |
+| 92 tests passent                           | `npm test`                                                                         | `# pass 92` et `# fail 0`           |
 | 55 motifs                                  | `grep -cE '^\*\*P[0-9]+: ' skills/humanizer/SKILL.md`                              | `55`                                |
 | Le dépôt passe son propre contrôle         | `npm run selfcheck`                                                                | `Result: PASS` trois fois           |
 | L'exemple passe de 57 à 6 et garde 7 faits | la commande `compare` de [Utilisation](#utilisation)                               | `Score: 57 -> 6` et `All 7 fact(s)` |

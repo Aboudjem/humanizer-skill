@@ -77,7 +77,7 @@ function readInput(target) {
 }
 
 function loadBaseline(file, allowNew = false) {
-  const hint = 'Check the path or run with --baseline <file> --write-baseline to save current scores.';
+  const hint = 'Check the path or save current scores in a separate run with --baseline <new-file> --write-baseline.';
   let base;
   try {
     base = JSON.parse(fs.readFileSync(file, 'utf8'));

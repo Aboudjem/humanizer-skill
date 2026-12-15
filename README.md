@@ -281,7 +281,7 @@ Every number on this page comes from a command you can run in a clone.
 
 | Claim                                           | Command                                                                            | It prints                            |
 | :---------------------------------------------- | :--------------------------------------------------------------------------------- | :----------------------------------- |
-| 90 tests pass                                   | `npm test`                                                                         | `# pass 90` and `# fail 0`           |
+| 92 tests pass                                   | `npm test`                                                                         | `# pass 92` and `# fail 0`           |
 | 55 patterns                                     | `grep -cE '^\*\*P[0-9]+: ' skills/humanizer/SKILL.md`                              | `55`                                 |
 | The repo passes its own gate                    | `npm run selfcheck`                                                                | `Result: PASS` three times           |
 | The example goes from 57 to 6 and keeps 7 facts | the `compare` command in [Use it](#use-it)                                         | `Score: 57 -> 6` and `All 7 fact(s)` |
