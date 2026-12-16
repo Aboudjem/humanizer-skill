@@ -52,7 +52,7 @@ function parseArgs(argv) {
     }
     else if (a === '--baseline') {
       const file = argv[++i];
-      if (!file || file.startsWith('--')) throw new UsageError('Expected --baseline <file>');
+      if (!file || file.startsWith('--')) throw new UsageError('Expected --baseline <file>, for example --baseline scores.json.');
       opts.baseline = file;
     }
     else if (a === '--before') opts.before = argv[++i];
